@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Quality Investigation Agent</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo">&#9203;</span>
+      <div>
+        <h1>Data Quality Investigation Agent</h1>
+        <p class="tagline">Bounded agent &middot; CSV diagnostics &middot; Agent Arena interface</p>
+      </div>
+    </div>
+    <div class="health">
+      <span id="model-badge" class="badge">model: …</span>
+      <span id="mode-badge" class="badge">checking…</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ======================= Sidebar ======================= -->
+    <aside class="sidebar">
+      <section class="card">
+        <h2>1 &middot; Dataset</h2>
+        <label class="file-label" for="file-input">Upload CSV</label>
+        <input type="file" id="file-input" accept=".csv" />
+        <div class="or-divider"><span>or use a sample</span></div>
+        <select id="sample-select">
+          <option value="">— choose a sample dataset —</option>
+        </select>
+        <div id="dataset-info" class="dataset-info">No dataset loaded yet.</div>
+      </section>
+
+      <section class="card">
+        <h2>2 &middot; Settings</h2>
+        <label for="model-select">Model</label>
+        <select id="model-select"></select>
+
+        <label for="goal-input">Investigation goal <small>(used for the first message)</small></label>
+        <textarea id="goal-input" rows="3">Investigate this dataset for data-quality issues and give me a report.</textarea>
+      </section>
+
+      <section class="card">
+        <button id="run-btn" class="primary">RUN INVESTIGATION</button>
+        <button id="new-chat-btn" class="secondary">+ New chat / reset session</button>
+        <div class="status-row">
+          <span class="status-label">Status:</span>
+          <span id="status-badge" class="badge status-idle">idle</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">Step:</span>
+          <span id="step-counter">0 / ?</span>
+        </div>
+        <div id="usage-line" class="usage-line"></div>
+      </section>
+
+      <section class="card hidden" id="error-card">
+        <h2>Errors</h2>
+        <ul id="error-list"></ul>
+      </section>
+    </aside>
+
+    <!-- ======================= Main panel ======================= -->
+    <section class="content">
+      <div id="chat-panel" class="card">
+        <h2>Conversation</h2>
+        <div id="chat" class="chat"></div>
+        <div class="chat-input-row">
+          <input type="text" id="chat-input"
+                 placeholder="Reply to the agent (e.g. answer a clarification question)…" />
+          <button id="send-btn" class="primary">Send</button>
+        </div>
+      </div>
+
+      <div id="trace-panel" class="card">
+        <h2>Agent trace <small>(action / tool timeline + observations)</small></h2>
+        <div id="trace" class="trace"><em>No run yet.</em></div>
+      </div>
+
+      <div id="report-panel" class="card hidden">
+        <h2>Final report</h2>
+        <div id="report" class="report"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Assignment 1 — Agentic AI (Agent Arena) &middot; FastAPI + bounded agent loop &middot;
+      the model proposes, the application validates and disposes.</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

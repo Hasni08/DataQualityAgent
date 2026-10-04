@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: data-quality-agent
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: AVAILABLE_MODELS
+        value: openai/gpt-oss-20b,openai/gpt-oss-120b
+      - key: MAX_AGENT_STEPS
+        value: "6"
+      - key: HARD_MAX_STEPS
+        value: "12"
+      - key: MAX_REPAIR_ATTEMPTS
+        value: "2"
+      - key: MAX_HISTORY_MESSAGES
+        value: "10"
+      - key: ALLOW_MOCK_LLM
+        value: "false"
+      - key: LOG_LEVEL
+        value: info
+      - key: PYTHON_VERSION
+        value: 3.11.9

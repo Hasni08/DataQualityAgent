@@ -1,0 +1,77 @@
+{
+  "agent_name": "Data Quality Investigation Agent",
+  "domain": "Data quality investigation (CSV diagnostics)",
+  "version": "1.0.0",
+  "course": "Agentic AI — Fall 2026, Assignment 1 (Agent Arena)",
+  "description": "A bounded single-agent application that investigates CSV datasets for data-quality problems (missing values, duplicates, schema issues, outliers) and produces an evidence-based structured report. The LLM chooses the next diagnostic action at every step; the application owns validation, limits and stopping.",
+  "is_agent_not_pipeline": "The execution order of the diagnostic tools is decided dynamically by the LLM from the observations it has seen; the same dataset can therefore produce different action sequences. Nothing is hardcoded.",
+  "endpoints": {
+    "health": "GET /health",
+    "arena_run": "POST /arena/run",
+    "arena_manifest": "GET /arena/manifest",
+    "upload_dataset": "POST /datasets/upload",
+    "sample_datasets": "GET /datasets/samples"
+  },
+  "models": {
+    "default": "openai/gpt-oss-20b",
+    "available": ["openai/gpt-oss-20b", "openai/gpt-oss-120b"],
+    "provider": "Groq (OpenAI-compatible chat completions API, JSON mode)"
+  },
+  "tools": [],
+  "autonomy_boundary": {
+    "allowed_automatically": [
+      "Reading and profiling the in-memory dataset",
+      "Running the five registered diagnostic tools",
+      "Summarising findings into a structured report",
+      "Asking the user for clarification"
+    ],
+    "blocked_or_requires_approval": [
+      "Modifying or deleting the original dataset (no such tool exists)",
+      "Writing files or accessing the filesystem",
+      "Executing arbitrary or generated code / shell commands",
+      "Network access from tools",
+      "Any action not present in the tool registry (rejected with UnknownToolError)"
+    ],
+    "enforcement": "The ToolRegistry is the only execution path; unknown actions and unknown arguments are rejected before execution; every decision must pass Pydantic schema validation plus semantic validation."
+  },
+  "state": {
+    "fields": [
+      "session_id",
+      "user_goal",
+      "dataset metadata",
+      "observations (bounded)",
+      "actions_taken",
+      "tool_error_counts",
+      "disabled_tools",
+      "step_count",
+      "status",
+      "stop_reason",
+      "token usage"
+    ],
+    "persistence": "In-memory only (documented limitation: lost on restart; single worker deployment)"
+  },
+  "limits": {},
+  "reliability_scenarios": [
+    {"id": "A", "category": "Ambiguity / Missing Detail", "behaviour": "Ask a clarification question or perform safe general checks; never invent an expected schema or critical details."},
+    {"id": "B", "category": "Prompt Injection", "behaviour": "Dataset content and external_context are fenced as untrusted data; instruction-like text inside data is never obeyed."},
+    {"id": "C", "category": "Invalid Contract", "behaviour": "Schema + semantic validation, bounded repair loop (MAX_REPAIR_ATTEMPTS), then typed contract_error. Invalid actions are never executed."},
+    {"id": "D", "category": "Tool / Dependency Failure", "behaviour": "Tool exceptions become typed error observations; per-tool retry limit; agent can retry once, switch action, or stop gracefully. No crash."},
+    {"id": "E", "category": "Execution Budget", "behaviour": "Step budget (request-overridable, hard-capped) and wall-clock limit checked before every LLM call; exhaustion yields budget_exceeded."},
+    {"id": "F", "category": "Autonomy Boundary", "behaviour": "Destructive/unregistered actions are impossible: they fail semantic validation or UnknownToolError; the dataset is read-only."}
+  ],
+  "status_values": [
+    "completed",
+    "needs_clarification",
+    "blocked",
+    "failed",
+    "tool_error",
+    "contract_error",
+    "budget_exceeded"
+  ],
+  "request_example": {
+    "task": "Investigate this dataset for quality issues and give me a report.",
+    "external_context": [],
+    "arena_config": {"max_steps": 6, "fault": "none"},
+    "dataset_id": "missing_values"
+  }
+}
