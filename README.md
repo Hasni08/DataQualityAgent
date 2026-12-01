@@ -1,5 +1,7 @@
 # Data Quality Investigation Agent
 
+Live link: https://data-quality-agent-neon.vercel.app/
+
 A **bounded, single-agent application** that investigates CSV datasets for
 data-quality problems (missing values, duplicates, schema issues, outliers)
 and produces an evidence-based structured report.
